@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { ViewState, Location } from './types';
-import { mockFirebase } from './services/firebaseMock';
 
 // Views
 import { HomeView } from './views/HomeView';

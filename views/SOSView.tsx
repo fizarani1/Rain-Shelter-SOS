@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { ViewState, Location, SOSStatus, SOSStage } from '../types';
 import { Header } from '../components/Header';
 import { Shield, LayoutGrid, CloudDownload, X, Radio, Check, Loader2, CheckCircle2, Send, Truck, MapPin } from 'lucide-react';
-import { mockFirebase } from '../services/firebaseMock';
+import { firebaseService } from '../services/firebaseService'; // UPDATED IMPORT
 import { getSafetyAdvice } from '../services/geminiService';
 
 interface SOSViewProps {
@@ -25,7 +24,7 @@ export const SOSView: React.FC<SOSViewProps> = ({ onBack, isOnline, setOnline, l
 
   // Subscribe to real-time updates
   useEffect(() => {
-    const unsubscribe = mockFirebase.subscribeToSOS((status) => {
+    const unsubscribe = firebaseService.subscribeToSOS((status) => {
         setSosStatus(status);
     });
     return () => unsubscribe();
@@ -34,12 +33,12 @@ export const SOSView: React.FC<SOSViewProps> = ({ onBack, isOnline, setOnline, l
   const toggleSOS = async () => {
     if (sosStatus.active) {
         // Cancel SOS
-        mockFirebase.setSOSStatus(false, location || undefined);
+        firebaseService.setSOSStatus(false, location || undefined);
     } else {
         // Activate SOS
         setIsSending(true);
-        // The mock service handles the stage transitions
-        await mockFirebase.sendHelpRequest(location || undefined);
+        // The service handles the stage transitions
+        await firebaseService.sendHelpRequest(location || undefined);
         setIsSending(false);
         getSafetyAdvice(); // Fetch advice in background
     }
@@ -233,8 +232,7 @@ export const SOSView: React.FC<SOSViewProps> = ({ onBack, isOnline, setOnline, l
             </div>
         )}
 
-        {/* Bottom Cards - Only show when NOT active to keep UI clean, or always show if preferred. 
-            Reference image shows them in idle state. */}
+        {/* Bottom Cards */}
         {!sosStatus.active && (
             <div className="w-full space-y-3 mt-auto mb-6">
                 <button 
@@ -250,7 +248,6 @@ export const SOSView: React.FC<SOSViewProps> = ({ onBack, isOnline, setOnline, l
                             <p className="text-slate-400 text-xs">See nearby shelters</p>
                         </div>
                     </div>
-                    {/* Chevron or Arrow */}
                     <div className="text-slate-600 group-hover:text-slate-400">
                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                     </div>
